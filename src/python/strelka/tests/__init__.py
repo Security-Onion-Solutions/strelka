@@ -10,6 +10,11 @@ from zipfile import ZipFile
 import magic
 import requests
 
+try:
+    import py7zr
+except ImportError:
+    py7zr = None
+
 from strelka.strelka import File
 
 

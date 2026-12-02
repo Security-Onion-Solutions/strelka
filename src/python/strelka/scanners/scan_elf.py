@@ -76,6 +76,22 @@ class ScanElf(strelka.Scanner):
         self.event["nx"] = elf.has_nx
         self.event["pie"] = elf.is_pie
 
+        # lief 0.17 consolidated the per-arch flag lists (arm_flags_list,
+        # hexagon_flags_list, mips_flags_list, ppc64_flags_list) into a single
+        # flags_list. Populate the relevant bucket based on machine_type so the
+        # emitted schema stays the same.
+        arch_flags = {"arm": [], "hexagon": [], "mips": [], "ppc64": []}
+        arch_bucket = {
+            ELF.ARCH.ARM: "arm",
+            ELF.ARCH.AARCH64: "arm",
+            ELF.ARCH.MIPS: "mips",
+            ELF.ARCH.PPC64: "ppc64",
+        }.get(elf.header.machine_type)
+        if arch_bucket:
+            arch_flags[arch_bucket] = [
+                str(f).split(".")[1] for f in elf.header.flags_list
+            ]
+
         try:
             self.event["header"] = {
                 "endianness": str(elf.header.identity_data).split(".")[1],
